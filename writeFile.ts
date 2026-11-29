@@ -9,8 +9,8 @@ export async function writeTextFile(
 }
 
 export function main(args: string[] = process.argv.slice(2)): Promise<void> {
-  const filename = args[0] || "scratchFile.txt";
-  const content = args[1] || "Hello World!";
+  const filename = args[0] ?? "scratchFile.txt";
+  const content = args[1] ?? "Hello World!";
 
   return writeTextFile(filename, content)
     .then(() => {
