@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "bun:test";
+import { afterEach, describe, expect, it, mock, spyOn } from "bun:test";
 import { fetchUser, main, type GitHubUser } from "../src/index.ts";
 import { captureOutput } from "./helpers/captureOutput.ts";
 
@@ -24,6 +24,7 @@ function makeGitHubUser(login: string): GitHubUser {
 const milliornUser = makeGitHubUser("milliorn");
 
 afterEach(() => {
+  mock.restore();
   globalThis.fetch = originalFetch;
 });
 
@@ -45,14 +46,14 @@ describe("fetchUser", () => {
     expect(user).toEqual(milliornUser);
   });
 
-  it("throws on a non-ok response", async () => {
+  it("throws on a non-ok response without logging", async () => {
     mockFetchOnce(new Response(null, { status: 404, statusText: "Not Found" }));
     const output = await captureOutput(async () => {
       await expect(fetchUser("does-not-exist")).rejects.toThrow(
         "GitHub API error: 404 Not Found",
       );
     });
-    expect(output).toMatch(/Error fetching user:/);
+    expect(output).toBe("");
   });
 });
 
@@ -86,10 +87,15 @@ describe("main", () => {
     expect(output).toMatch(/milliorn/);
   });
 
-  it("prints an error when the fetch fails", async () => {
+  it("logs the error once and exits with code 1 when the fetch fails", async () => {
     mockFetchOnce(new Response(null, { status: 500, statusText: "Server Error" }));
+    const exitSpy = spyOn(process, "exit").mockImplementation(
+      (() => undefined) as never,
+    );
     const output = await captureOutput(() => main(["milliorn"]));
-    expect(output).toMatch(/Error fetching user:/);
-    expect(output).toMatch(/Error:/);
+    expect(output.trim().split("\n")).toEqual([
+      "Error: GitHub API error: 500 Server Error",
+    ]);
+    expect(exitSpy).toHaveBeenCalledWith(1);
   });
 });
