@@ -15,6 +15,8 @@ function fail(message: string): void {
 }
 
 function parseBound(raw: string): number | undefined {
+  // An optional minus sign, then digits only. Number() alone would also
+  // accept "0x10", "1e2", "1.0", "+5" and strings padded with spaces.
   if (!/^-?\d+$/.test(raw)) return undefined;
   const n = Number(raw);
   return Number.isSafeInteger(n) ? n : undefined;
