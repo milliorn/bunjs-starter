@@ -17,7 +17,9 @@ export function main(args: string[] = process.argv.slice(2)): Promise<void> {
       console.log(`File "${filename}" written successfully.`);
     })
     .catch((error) => {
-      console.error(`Error writing file: ${error.message}`);
+      console.error(
+        `Error writing file: ${error instanceof Error ? error.message : String(error)}`,
+      );
       process.exit(1);
     });
 }
