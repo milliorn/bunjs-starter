@@ -75,6 +75,21 @@ describe("cli.tsx", () => {
     expect(exitSpy).toHaveBeenCalledWith(1);
   });
 
+  for (const bad of ["0x10", "0b1", "1e2", " 5 ", "+5", "1.0"]) {
+    it(`rejects ${JSON.stringify(bad)} as min`, async () => {
+      const output = await captureOutput(() => main([bad, "200"]));
+      expect(output).toMatch(/min must be an integer/);
+      expect(output).not.toMatch(/Your random number/);
+      expect(exitSpy).toHaveBeenCalledWith(1);
+    });
+  }
+
+  it("accepts negative bounds", async () => {
+    const output = await captureOutput(() => main(["-3", "-3"]));
+    expect(output).toMatch(/Your random number is -3\b/);
+    expect(exitSpy).not.toHaveBeenCalled();
+  });
+
   it("shows error if min > max", async () => {
     const output = await captureOutput(() => main(["10", "5"]));
     expect(output).toMatch(/min cannot be greater than max/);
