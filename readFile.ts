@@ -12,7 +12,7 @@ export function main(args: string[] = process.argv.slice(2)): Promise<void> {
   return readTextFile(filename)
     .then((text) => console.log(text))
     .catch((error) => {
-      console.error(error.message);
+      console.error(error instanceof Error ? error.message : String(error));
       process.exit(1);
     });
 }
