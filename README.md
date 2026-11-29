@@ -298,8 +298,8 @@ export async function writeTextFile(
 }
 
 if (import.meta.main) {
-  const filename = process.argv[2] || "scratchFile.txt";
-  const content = process.argv[3] || "Hello World!";
+  const filename = process.argv[2] ?? "scratchFile.txt";
+  const content = process.argv[3] ?? "Hello World!";
   writeTextFile(filename, content)
     .then(() => console.log(`File "${filename}" written successfully.`))
     .catch((error) => {
@@ -319,6 +319,7 @@ bun run writeFile.ts scratchFile.txt "Hello World!"
 
 ```ts
 export async function readTextFile(filename: string): Promise<string> {
+  if (!filename) throw new Error("Filename is required.");
   const readFile = Bun.file(filename);
   if (!(await readFile.exists())) {
     throw new Error(`File "${filename}" does not exist.`);
@@ -327,7 +328,7 @@ export async function readTextFile(filename: string): Promise<string> {
 }
 
 if (import.meta.main) {
-  const filename = process.argv[2] || "writeFile.txt";
+  const filename = process.argv[2] ?? "writeFile.txt";
   readTextFile(filename)
     .then((text) => console.log(text))
     .catch((error) => {
