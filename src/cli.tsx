@@ -8,6 +8,12 @@ function printHelp() {
   console.log("  max   Maximum value (default: 100)\n");
 }
 
+function fail(message: string): void {
+  console.error(`Error: ${message}`);
+  printHelp();
+  process.exit(1);
+}
+
 function parseBound(raw: string): number | undefined {
   if (raw.trim() === "") return undefined;
   const n = Number(raw);
@@ -25,8 +31,7 @@ export function main(args: string[] = process.argv.slice(2)) {
   if (args.length > 0) {
     const parsed = parseBound(args[0]);
     if (parsed === undefined) {
-      console.error("Error: min must be an integer.");
-      printHelp();
+      fail("min must be an integer.");
       return;
     }
     min = parsed;
@@ -34,15 +39,13 @@ export function main(args: string[] = process.argv.slice(2)) {
   if (args.length > 1) {
     const parsed = parseBound(args[1]);
     if (parsed === undefined) {
-      console.error("Error: max must be an integer.");
-      printHelp();
+      fail("max must be an integer.");
       return;
     }
     max = parsed;
   }
   if (min > max) {
-    console.error("Error: min cannot be greater than max.");
-    printHelp();
+    fail("min cannot be greater than max.");
     return;
   }
 
