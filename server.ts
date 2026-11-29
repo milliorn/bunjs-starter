@@ -17,13 +17,26 @@ export function handleRequest(req: Request): Response {
   });
 }
 
+const DEFAULT_PORT = 3001;
+
+export function parsePort(raw: string | undefined): number {
+  if (raw === undefined || raw === "") return DEFAULT_PORT;
+  if (!/^\d+$/.test(raw) || Number(raw) > 65535) {
+    throw new Error(`Invalid PORT "${raw}"`);
+  }
+  return Number(raw);
+}
+
 export function startServer(
-  port = parseInt(process.env.PORT || "3001"),
+  port?: number,
 ): ReturnType<typeof Bun.serve> | undefined {
   console.log("Hello via Bun!");
 
   try {
-    const server = Bun.serve({ port, fetch: handleRequest });
+    const server = Bun.serve({
+      port: port ?? parsePort(process.env.PORT),
+      fetch: handleRequest,
+    });
     console.log(`Listening on http://localhost:${server.port}`);
     return server;
   } catch (error) {
