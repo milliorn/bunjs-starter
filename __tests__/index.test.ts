@@ -55,6 +55,13 @@ describe("fetchUser", () => {
     });
     expect(output).toBe("");
   });
+
+  it("throws without fetching when the username is empty", async () => {
+    lastFetchUrl = undefined;
+    mockFetchOnce(new Response(JSON.stringify(milliornUser), { status: 200 }));
+    await expect(fetchUser("")).rejects.toThrow("Username is required.");
+    expect(lastFetchUrl).toBeUndefined();
+  });
 });
 
 describe("main", () => {
@@ -98,5 +105,18 @@ describe("main", () => {
       ["Error:", "GitHub API error: 500 Server Error"],
     ]);
     expect(exitSpy).toHaveBeenCalledWith(1);
+  });
+
+  it("exits 1 instead of fetching the default user when the username is empty", async () => {
+    lastFetchUrl = undefined;
+    mockFetchOnce(new Response(JSON.stringify(milliornUser), { status: 200 }));
+    const exitSpy = spyOn(process, "exit").mockImplementation(
+      (() => undefined) as never,
+    );
+    const errorSpy = spyOn(console, "error").mockImplementation(() => {});
+    await main([""]);
+    expect(errorSpy.mock.calls).toEqual([["Error:", "Username is required."]]);
+    expect(exitSpy).toHaveBeenCalledWith(1);
+    expect(lastFetchUrl).toBeUndefined();
   });
 });
