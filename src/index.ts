@@ -14,6 +14,7 @@ export interface GitHubUser {
 }
 
 export async function fetchUser(username: string): Promise<GitHubUser> {
+  if (!username) throw new Error("Username is required.");
   const res = await fetch(`https://api.github.com/users/${username}`);
   if (!res.ok) {
     throw new Error(`GitHub API error: ${res.status} ${res.statusText}`);
@@ -33,7 +34,7 @@ export async function main(args: string[] = process.argv.slice(2)) {
     printHelp();
     return;
   }
-  const username = args[0] || "milliorn";
+  const username = args[0] ?? "milliorn";
   try {
     const data = await fetchUser(username);
     console.log("User data:", data);
