@@ -8,6 +8,12 @@ function printHelp() {
   console.log("  max   Maximum value (default: 100)\n");
 }
 
+function parseBound(raw: string): number | undefined {
+  if (raw.trim() === "") return undefined;
+  const n = Number(raw);
+  return Number.isSafeInteger(n) ? n : undefined;
+}
+
 export function main(args: string[] = process.argv.slice(2)) {
   if (args.includes("--help") || args.includes("-h")) {
     printHelp();
@@ -17,20 +23,22 @@ export function main(args: string[] = process.argv.slice(2)) {
   let min = 0;
   let max = 100;
   if (args.length > 0) {
-    min = Number(args[0]);
-    if (isNaN(min)) {
-      console.error("Error: min must be a number.");
+    const parsed = parseBound(args[0]);
+    if (parsed === undefined) {
+      console.error("Error: min must be an integer.");
       printHelp();
       return;
     }
+    min = parsed;
   }
   if (args.length > 1) {
-    max = Number(args[1]);
-    if (isNaN(max)) {
-      console.error("Error: max must be a number.");
+    const parsed = parseBound(args[1]);
+    if (parsed === undefined) {
+      console.error("Error: max must be an integer.");
       printHelp();
       return;
     }
+    max = parsed;
   }
   if (min > max) {
     console.error("Error: min cannot be greater than max.");
