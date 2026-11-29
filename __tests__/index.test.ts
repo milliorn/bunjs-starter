@@ -87,14 +87,15 @@ describe("main", () => {
     expect(output).toMatch(/milliorn/);
   });
 
-  it("logs the error once and exits with code 1 when the fetch fails", async () => {
+  it("logs the error message once and exits with code 1 when the fetch fails", async () => {
     mockFetchOnce(new Response(null, { status: 500, statusText: "Server Error" }));
     const exitSpy = spyOn(process, "exit").mockImplementation(
       (() => undefined) as never,
     );
-    const output = await captureOutput(() => main(["milliorn"]));
-    expect(output.trim().split("\n")).toEqual([
-      "Error: GitHub API error: 500 Server Error",
+    const errorSpy = spyOn(console, "error").mockImplementation(() => {});
+    await main(["milliorn"]);
+    expect(errorSpy.mock.calls).toEqual([
+      ["Error:", "GitHub API error: 500 Server Error"],
     ]);
     expect(exitSpy).toHaveBeenCalledWith(1);
   });

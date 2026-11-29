@@ -38,7 +38,7 @@ export async function main(args: string[] = process.argv.slice(2)) {
     const data = await fetchUser(username);
     console.log("User data:", data);
   } catch (error) {
-    console.error("Error:", error);
+    console.error("Error:", error instanceof Error ? error.message : String(error));
     process.exit(1);
   }
 }
