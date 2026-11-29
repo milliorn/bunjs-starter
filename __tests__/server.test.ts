@@ -99,4 +99,33 @@ describe("startServer", () => {
     expect(output).toContain("Failed to start server: Error: boom");
     expect(exitSpy).toHaveBeenCalledWith(1);
   });
+
+  for (const bad of ["abc", "3001abc", "70000"]) {
+    it(`logs and exits with code 1 for PORT=${bad}`, async () => {
+      process.env.PORT = bad;
+      const serveSpy = spyOn(Bun, "serve").mockImplementation(
+        () => ({ port: 0 }) as Server,
+      );
+      const output = await captureOutput(() => {
+        startServer();
+      });
+      expect(output).toContain(
+        `Failed to start server: Error: Invalid PORT "${bad}"`,
+      );
+      expect(exitSpy).toHaveBeenCalledWith(1);
+      expect(serveSpy).not.toHaveBeenCalled();
+    });
+  }
+
+  it("falls back to port 3001 when PORT is empty", async () => {
+    process.env.PORT = "";
+    const serveSpy = spyOn(Bun, "serve").mockImplementation(
+      () => ({ port: 3001 }) as Server,
+    );
+    await captureOutput(() => {
+      startServer();
+    });
+    expect(exitSpy).not.toHaveBeenCalled();
+    expect(serveSpy.mock.calls[0]?.[0]).toMatchObject({ port: 3001 });
+  });
 });
