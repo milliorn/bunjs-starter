@@ -447,7 +447,8 @@ import { random } from "./random.ts";
 
 function toInt(raw: string | undefined, fallback: number): number {
   if (raw === undefined) return fallback;
-  if (!/^-?\d+$/.test(raw)) {
+  // An optional minus sign, then digits only, small enough to stay exact.
+  if (!/^-?\d+$/.test(raw) || !Number.isSafeInteger(Number(raw))) {
     console.error(`Error: "${raw}" is not an integer.`);
     process.exit(1);
   }
