@@ -14,16 +14,11 @@ export interface GitHubUser {
 }
 
 export async function fetchUser(username: string): Promise<GitHubUser> {
-  try {
-    const res = await fetch(`https://api.github.com/users/${username}`);
-    if (!res.ok) {
-      throw new Error(`GitHub API error: ${res.status} ${res.statusText}`);
-    }
-    return (await res.json()) as GitHubUser;
-  } catch (error) {
-    console.error("Error fetching user:", error);
-    throw error;
+  const res = await fetch(`https://api.github.com/users/${username}`);
+  if (!res.ok) {
+    throw new Error(`GitHub API error: ${res.status} ${res.statusText}`);
   }
+  return (await res.json()) as GitHubUser;
 }
 
 function printHelp() {
@@ -44,6 +39,7 @@ export async function main(args: string[] = process.argv.slice(2)) {
     console.log("User data:", data);
   } catch (error) {
     console.error("Error:", error);
+    process.exit(1);
   }
 }
 
