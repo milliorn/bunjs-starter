@@ -23,6 +23,10 @@ describe("readTextFile", () => {
       "does not exist",
     );
   });
+
+  it("throws if the filename is empty", async () => {
+    await expect(readTextFile("")).rejects.toThrow("Filename is required");
+  });
 });
 
 describe("main", () => {
@@ -45,6 +49,16 @@ describe("main", () => {
     );
     const output = await captureOutput(() => main([missing]));
     expect(output).toContain(`File "${missing}" does not exist.`);
+    expect(exitSpy).toHaveBeenCalledWith(1);
+  });
+
+  it("exits 1 instead of reading the default when the filename is empty", async () => {
+    const exitSpy = spyOn(process, "exit").mockImplementation(
+      (() => undefined) as never,
+    );
+    const output = await withCwd(REPO_ROOT, () => captureOutput(() => main([""])));
+    expect(output).toContain("Filename is required.");
+    expect(output).not.toContain("Hello World!");
     expect(exitSpy).toHaveBeenCalledWith(1);
   });
 });
