@@ -1,4 +1,4 @@
-import { afterEach, describe, it, expect, mock, spyOn } from "bun:test";
+import { afterEach, beforeEach, describe, it, expect, mock, spyOn } from "bun:test";
 import { main } from "../src/cli.tsx";
 import { captureOutput } from "./helpers/captureOutput.ts";
 
@@ -7,6 +7,14 @@ afterEach(() => {
 });
 
 describe("cli.tsx", () => {
+  let exitSpy: ReturnType<typeof spyOn>;
+
+  beforeEach(() => {
+    exitSpy = spyOn(process, "exit").mockImplementation(
+      (() => undefined) as never,
+    );
+  });
+
   it("prints a random number with no args", async () => {
     const output = await captureOutput(() => main([]));
     expect(output).toMatch(/Your random number is \d+/);
@@ -19,49 +27,58 @@ describe("cli.tsx", () => {
     const num = Number(match?.[1]);
     expect(num).toBeGreaterThanOrEqual(5);
     expect(num).toBeLessThanOrEqual(10);
+    expect(exitSpy).not.toHaveBeenCalled();
   });
 
   it("shows help with --help", async () => {
     const output = await captureOutput(() => main(["--help"]));
     expect(output).toMatch(/Usage:/);
     expect(output).toMatch(/Arguments:/);
+    expect(exitSpy).not.toHaveBeenCalled();
   });
 
   it("shows error for invalid min", async () => {
     const output = await captureOutput(() => main(["foo", "10"]));
     expect(output).toMatch(/min must be an integer/);
+    expect(exitSpy).toHaveBeenCalledWith(1);
   });
 
   it("shows error for invalid max", async () => {
     const output = await captureOutput(() => main(["5", "bar"]));
     expect(output).toMatch(/max must be an integer/);
+    expect(exitSpy).toHaveBeenCalledWith(1);
   });
 
   it("rejects a decimal min", async () => {
     const output = await captureOutput(() => main(["1.5", "2"]));
     expect(output).toMatch(/min must be an integer/);
     expect(output).not.toMatch(/Your random number/);
+    expect(exitSpy).toHaveBeenCalledWith(1);
   });
 
   it("rejects an Infinity max", async () => {
     const output = await captureOutput(() => main(["0", "Infinity"]));
     expect(output).toMatch(/max must be an integer/);
     expect(output).not.toMatch(/Your random number/);
+    expect(exitSpy).toHaveBeenCalledWith(1);
   });
 
   it("rejects an empty min", async () => {
     const output = await captureOutput(() => main(["", "10"]));
     expect(output).toMatch(/min must be an integer/);
+    expect(exitSpy).toHaveBeenCalledWith(1);
   });
 
   it("rejects an empty max", async () => {
     const output = await captureOutput(() => main(["5", ""]));
     expect(output).toMatch(/max must be an integer/);
+    expect(exitSpy).toHaveBeenCalledWith(1);
   });
 
   it("shows error if min > max", async () => {
     const output = await captureOutput(() => main(["10", "5"]));
     expect(output).toMatch(/min cannot be greater than max/);
+    expect(exitSpy).toHaveBeenCalledWith(1);
   });
 
   it("shows help with -h", async () => {
