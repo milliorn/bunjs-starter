@@ -58,4 +58,25 @@ describe("main", () => {
     expect(output).toContain("Error writing file:");
     expect(exitSpy).toHaveBeenCalledWith(1);
   });
+
+  it("exits 1 instead of using the default when the filename is empty", async () => {
+    const exitSpy = spyOn(process, "exit").mockImplementation(
+      (() => undefined) as never,
+    );
+    const output = await withCwd(tempDir(), () => captureOutput(() => main([""])));
+    expect(output).toContain("Error writing file: Filename is required.");
+    expect(exitSpy).toHaveBeenCalledWith(1);
+    expect(await Bun.file(join(tempDir(), "scratchFile.txt")).exists()).toBe(false);
+  });
+
+  it("exits 1 instead of using the default when the content is empty", async () => {
+    const path = join(tempDir(), "empty.txt");
+    const exitSpy = spyOn(process, "exit").mockImplementation(
+      (() => undefined) as never,
+    );
+    const output = await captureOutput(() => main([path, ""]));
+    expect(output).toContain("Error writing file: Content is required.");
+    expect(exitSpy).toHaveBeenCalledWith(1);
+    expect(await Bun.file(path).exists()).toBe(false);
+  });
 });

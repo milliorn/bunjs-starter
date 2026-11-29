@@ -1,4 +1,5 @@
 export async function readTextFile(filename: string): Promise<string> {
+  if (!filename) throw new Error("Filename is required.");
   const readFile = Bun.file(filename);
   if (!(await readFile.exists())) {
     throw new Error(`File \"${filename}\" does not exist.`);
@@ -7,7 +8,7 @@ export async function readTextFile(filename: string): Promise<string> {
 }
 
 export function main(args: string[] = process.argv.slice(2)): Promise<void> {
-  const filename = args[0] || "writeFile.txt";
+  const filename = args[0] ?? "writeFile.txt";
   return readTextFile(filename)
     .then((text) => console.log(text))
     .catch((error) => {
