@@ -61,4 +61,16 @@ describe("main", () => {
     expect(output).not.toContain("Hello World!");
     expect(exitSpy).toHaveBeenCalledWith(1);
   });
+
+  it("prints a non-Error rejection instead of undefined", async () => {
+    spyOn(Bun, "file").mockImplementation(() => {
+      throw "boom";
+    });
+    const exitSpy = spyOn(process, "exit").mockImplementation(
+      (() => undefined) as never,
+    );
+    const output = await captureOutput(() => main(["anything.txt"]));
+    expect(output.trim()).toBe("boom");
+    expect(exitSpy).toHaveBeenCalledWith(1);
+  });
 });

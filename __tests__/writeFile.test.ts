@@ -79,4 +79,16 @@ describe("main", () => {
     expect(exitSpy).toHaveBeenCalledWith(1);
     expect(await Bun.file(path).exists()).toBe(false);
   });
+
+  it("prints a non-Error rejection instead of undefined", async () => {
+    spyOn(Bun, "write").mockImplementation(() => Promise.reject("disk full"));
+    const exitSpy = spyOn(process, "exit").mockImplementation(
+      (() => undefined) as never,
+    );
+    const output = await captureOutput(() =>
+      main([join(tempDir(), "out.txt"), "text"]),
+    );
+    expect(output.trim()).toBe("Error writing file: disk full");
+    expect(exitSpy).toHaveBeenCalledWith(1);
+  });
 });
