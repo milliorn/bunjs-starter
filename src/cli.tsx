@@ -15,7 +15,7 @@ function fail(message: string): void {
 }
 
 function parseBound(raw: string): number | undefined {
-  if (raw.trim() === "") return undefined;
+  if (!/^-?\d+$/.test(raw)) return undefined;
   const n = Number(raw);
   return Number.isSafeInteger(n) ? n : undefined;
 }
