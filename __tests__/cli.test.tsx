@@ -29,12 +29,34 @@ describe("cli.tsx", () => {
 
   it("shows error for invalid min", async () => {
     const output = await captureOutput(() => main(["foo", "10"]));
-    expect(output).toMatch(/min must be a number/);
+    expect(output).toMatch(/min must be an integer/);
   });
 
   it("shows error for invalid max", async () => {
     const output = await captureOutput(() => main(["5", "bar"]));
-    expect(output).toMatch(/max must be a number/);
+    expect(output).toMatch(/max must be an integer/);
+  });
+
+  it("rejects a decimal min", async () => {
+    const output = await captureOutput(() => main(["1.5", "2"]));
+    expect(output).toMatch(/min must be an integer/);
+    expect(output).not.toMatch(/Your random number/);
+  });
+
+  it("rejects an Infinity max", async () => {
+    const output = await captureOutput(() => main(["0", "Infinity"]));
+    expect(output).toMatch(/max must be an integer/);
+    expect(output).not.toMatch(/Your random number/);
+  });
+
+  it("rejects an empty min", async () => {
+    const output = await captureOutput(() => main(["", "10"]));
+    expect(output).toMatch(/min must be an integer/);
+  });
+
+  it("rejects an empty max", async () => {
+    const output = await captureOutput(() => main(["5", ""]));
+    expect(output).toMatch(/max must be an integer/);
   });
 
   it("shows error if min > max", async () => {
