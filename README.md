@@ -223,11 +223,13 @@ environment variables in a `.env` file, create it in the project root and
 load it with your preferred loader, or export variables in your shell. In Bun
 you can access environment variables with `Bun.env` or `process.env`.
 
-To use an environment variable for the server port, you can read it like this:
+`server.ts` reads the port from `PORT` and uses 3001 when it is unset or empty:
 
-```ts
-port: process.env.PORT || Bun.env.PORT || 3001;
+```bash
+PORT=8080 bun run start
 ```
+
+A value that is not a whole number from 0 to 65535, such as `abc` or `3001abc`, makes the server log an error and exit with code 1 instead of starting.
 
 ## Routes
 
@@ -237,7 +239,7 @@ We can create simple routes:
 console.log("Hello via Bun!");
 
 const server = Bun.serve({
-  port: process.env.PORT || 3001,
+  port: 3001,
   fetch(req) {
     const url = new URL(req.url);
 
@@ -303,7 +305,7 @@ if (import.meta.main) {
   writeTextFile(filename, content)
     .then(() => console.log(`File "${filename}" written successfully.`))
     .catch((error) => {
-      console.error(error.message);
+      console.error(error instanceof Error ? error.message : String(error));
       process.exit(1);
     });
 }
@@ -332,7 +334,7 @@ if (import.meta.main) {
   readTextFile(filename)
     .then((text) => console.log(text))
     .catch((error) => {
-      console.error(error.message);
+      console.error(error instanceof Error ? error.message : String(error));
       process.exit(1);
     });
 }
@@ -443,11 +445,18 @@ Use it in your CLI:
 ```ts
 import { random } from "./random.ts";
 
-function main(args: string[] = process.argv.slice(2)) {
-  let min = Number(args[0]) || 0;
-  let max = Number(args[1]) || 100;
-  console.log(`Your random number is ${random(min, max)}`);
+function toInt(raw: string | undefined, fallback: number): number {
+  if (raw === undefined) return fallback;
+  if (!/^-?\d+$/.test(raw)) {
+    console.error(`Error: "${raw}" is not an integer.`);
+    process.exit(1);
+  }
+  return Number(raw);
 }
 
-main(process.argv.slice(2));
+const min = toInt(process.argv[2], 0);
+const max = toInt(process.argv[3], 100);
+console.log(`Your random number is ${random(min, max)}`);
 ```
+
+`src/cli.tsx` also rejects min greater than max and prints usage on bad input.
