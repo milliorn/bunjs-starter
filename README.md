@@ -408,15 +408,21 @@ export interface GitHubUser {
 }
 
 export async function fetchUser(username: string): Promise<GitHubUser> {
+  if (!username.trim()) throw new Error("Username is required.");
   const res = await fetch(`https://api.github.com/users/${username}`);
   if (!res.ok) throw new Error(`GitHub API error: ${res.status}`);
   return (await res.json()) as GitHubUser;
 }
 
 async function main(args: string[] = process.argv.slice(2)) {
-  const username = args[0] || "milliorn";
-  const data = await fetchUser(username);
-  console.log("User data:", data);
+  const username = args[0] ?? "milliorn";
+  try {
+    const data = await fetchUser(username);
+    console.log("User data:", data);
+  } catch (error) {
+    console.error("Error:", error instanceof Error ? error.message : String(error));
+    process.exit(1);
+  }
 }
 
 if (import.meta.main) {
@@ -460,4 +466,4 @@ const max = toInt(process.argv[3], 100);
 console.log(`Your random number is ${random(min, max)}`);
 ```
 
-`src/cli.tsx` also rejects min greater than max and prints usage on bad input.
+`src/cli.tsx` also rejects min greater than max, or a range too large to pick from exactly, and prints usage on bad input.
