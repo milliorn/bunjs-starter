@@ -294,7 +294,7 @@ export async function writeTextFile(
   filename: string,
   content: string,
 ): Promise<void> {
-  if (!filename) throw new Error("Filename is required.");
+  if (!filename.trim()) throw new Error("Filename is required.");
   if (!content) throw new Error("Content is required.");
   await Bun.write(filename, content);
 }
@@ -321,7 +321,7 @@ bun run writeFile.ts scratchFile.txt "Hello World!"
 
 ```ts
 export async function readTextFile(filename: string): Promise<string> {
-  if (!filename) throw new Error("Filename is required.");
+  if (!filename.trim()) throw new Error("Filename is required.");
   const readFile = Bun.file(filename);
   if (!(await readFile.exists())) {
     throw new Error(`File "${filename}" does not exist.`);
