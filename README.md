@@ -467,7 +467,12 @@ function toInt(raw: string | undefined, fallback: number): number {
 
 const min = toInt(process.argv[2], 0);
 const max = toInt(process.argv[3], 100);
+// random() can pick exactly from at most 2^53 values, so max - min must stay safe.
+if (min > max || !Number.isSafeInteger(max - min)) {
+  console.error("Error: min must not exceed max, and the range must stay within 2^53 values.");
+  process.exit(1);
+}
 console.log(`Your random number is ${random(min, max)}`);
 ```
 
-`src/cli.tsx` also rejects min greater than max, or a range too large to pick from exactly, and prints usage on bad input.
+`src/cli.tsx` makes the same checks with a separate message for each, and prints usage on bad input.
