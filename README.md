@@ -413,7 +413,9 @@ export interface GitHubUser {
 export async function fetchUser(username: string): Promise<GitHubUser> {
   if (!username.trim()) throw new Error("Username is required.");
   const res = await fetch(`https://api.github.com/users/${username}`);
-  if (!res.ok) throw new Error(`GitHub API error: ${res.status}`);
+  if (!res.ok) {
+    throw new Error(`GitHub API error: ${res.status} ${res.statusText}`);
+  }
   return (await res.json()) as GitHubUser;
 }
 
