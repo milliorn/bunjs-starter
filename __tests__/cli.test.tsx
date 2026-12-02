@@ -96,6 +96,14 @@ describe("cli.tsx", () => {
     expect(exitSpy).toHaveBeenCalledWith(1);
   });
 
+  it("rejects a range too large to pick from exactly", async () => {
+    const output = await captureOutput(() =>
+      main(["-9007199254740991", "9007199254740991"]),
+    );
+    expect(output).toMatch(/range between min and max is too large/);
+    expect(exitSpy).toHaveBeenCalledWith(1);
+  });
+
   it("shows help with -h", async () => {
     const output = await captureOutput(() => main(["-h"]));
     expect(output).toMatch(/Usage:/);
