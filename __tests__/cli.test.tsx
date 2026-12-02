@@ -104,6 +104,19 @@ describe("cli.tsx", () => {
     expect(exitSpy).toHaveBeenCalledWith(1);
   });
 
+  it("accepts a range of exactly 2^53 values and can reach max", async () => {
+    spyOn(Math, "random").mockReturnValue(1 - 2 ** -53);
+    const output = await captureOutput(() => main(["-1", "9007199254740990"]));
+    expect(output).toMatch(/Your random number is 9007199254740990\b/);
+    expect(exitSpy).not.toHaveBeenCalled();
+  });
+
+  it("rejects a range of 2^53 + 1 values", async () => {
+    const output = await captureOutput(() => main(["-2", "9007199254740990"]));
+    expect(output).toMatch(/range between min and max is too large/);
+    expect(exitSpy).toHaveBeenCalledWith(1);
+  });
+
   it("shows help with -h", async () => {
     const output = await captureOutput(() => main(["-h"]));
     expect(output).toMatch(/Usage:/);

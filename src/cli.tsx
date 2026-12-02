@@ -50,8 +50,9 @@ export function main(args: string[] = process.argv.slice(2)) {
     fail("min cannot be greater than max.");
     return;
   }
-  // random() multiplies by max - min + 1, which loses precision past 2^53.
-  if (!Number.isSafeInteger(max - min + 1)) {
+  // random() can pick exactly from at most 2^53 values. Test max - min, not
+  // max - min + 1: the + 1 can round 2^53 + 1 down to 2^53 and slip through.
+  if (!Number.isSafeInteger(max - min)) {
     fail("the range between min and max is too large.");
     return;
   }
