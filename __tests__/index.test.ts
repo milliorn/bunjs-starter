@@ -62,6 +62,13 @@ describe("fetchUser", () => {
     await expect(fetchUser("")).rejects.toThrow("Username is required.");
     expect(lastFetchUrl).toBeUndefined();
   });
+
+  it("throws without fetching when the username is only whitespace", async () => {
+    lastFetchUrl = undefined;
+    mockFetchOnce(new Response(JSON.stringify(milliornUser), { status: 200 }));
+    await expect(fetchUser("   ")).rejects.toThrow("Username is required.");
+    expect(lastFetchUrl).toBeUndefined();
+  });
 });
 
 describe("main", () => {
