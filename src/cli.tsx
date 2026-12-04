@@ -62,7 +62,7 @@ export function main(args: string[] = process.argv.slice(2)) {
     max = parsed.value;
   }
   if (min > max) {
-    fail("min cannot be greater than max.");
+    fail(`min (${min}) cannot be greater than max (${max}).`);
     return;
   }
   // random() can reach every value of a range of at most 2^53 values, though
