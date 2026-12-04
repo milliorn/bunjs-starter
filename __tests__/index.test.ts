@@ -69,6 +69,12 @@ describe("fetchUser", () => {
     await expect(fetchUser("   ")).rejects.toThrow("Username is required.");
     expect(lastFetchUrl).toBeUndefined();
   });
+
+  it("trims surrounding spaces from the username before fetching", async () => {
+    mockFetchOnce(new Response(JSON.stringify(milliornUser), { status: 200 }));
+    await fetchUser(" milliorn ");
+    expect(lastFetchUrl).toBe("https://api.github.com/users/milliorn");
+  });
 });
 
 describe("main", () => {
