@@ -6,8 +6,8 @@ function printHelp(write: (line: string) => void = console.log) {
   write(`\nUsage: bun run src/cli.tsx [min] [max]\n`);
   write("Generates a random number between min and max (inclusive).\n");
   write("Arguments:");
-  write("  min   Minimum value (default: 0)");
-  write("  max   Maximum value (default: 100)\n");
+  write("  min   Minimum integer (default: 0)");
+  write("  max   Maximum integer (default: 100)\n");
 }
 
 function fail(message: string): void {
