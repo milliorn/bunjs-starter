@@ -464,4 +464,4 @@ if (min > max || !Number.isSafeInteger(max - min)) {
 console.log(`Your random number is ${random(min, max)}`);
 ```
 
-`src/cli.tsx` makes the same checks with a separate message for each, also rejects more than two arguments, and prints usage to stderr on bad input.
+`src/cli.tsx` makes the same checks with a separate message for each, also handles `--help`/`-h`, rejects more than two arguments, and prints usage to stderr on bad input.
