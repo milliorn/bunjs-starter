@@ -303,7 +303,7 @@ if (import.meta.main) {
   writeTextFile(filename, content)
     .then(() => console.log(`File "${filename}" written successfully.`))
     .catch((error) => {
-      console.error(error.message);
+      console.error(error instanceof Error ? error.message : String(error));
       process.exit(1);
     });
 }
@@ -332,7 +332,7 @@ if (import.meta.main) {
   readTextFile(filename)
     .then((text) => console.log(text))
     .catch((error) => {
-      console.error(error.message);
+      console.error(error instanceof Error ? error.message : String(error));
       process.exit(1);
     });
 }
