@@ -117,17 +117,20 @@ describe("startServer", () => {
     });
   }
 
-  it("falls back to port 3001 when PORT is empty", async () => {
-    process.env.PORT = "";
-    const serveSpy = spyOn(Bun, "serve").mockImplementation(
-      () => ({ port: 3001 }) as Server,
-    );
-    await captureOutput(() => {
-      startServer();
+  for (const [label, value] of [["unset", undefined], ["empty", ""]] as const) {
+    it(`falls back to port 3001 when PORT is ${label}`, async () => {
+      if (value === undefined) delete process.env.PORT;
+      else process.env.PORT = value;
+      const serveSpy = spyOn(Bun, "serve").mockImplementation(
+        () => ({ port: 3001 }) as Server,
+      );
+      await captureOutput(() => {
+        startServer();
+      });
+      expect(exitSpy).not.toHaveBeenCalled();
+      expect(serveSpy.mock.calls[0]?.[0]).toMatchObject({ port: 3001 });
     });
-    expect(exitSpy).not.toHaveBeenCalled();
-    expect(serveSpy.mock.calls[0]?.[0]).toMatchObject({ port: 3001 });
-  });
+  }
 
   it("accepts the highest valid port, 65535", async () => {
     process.env.PORT = "65535";
