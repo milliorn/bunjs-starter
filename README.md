@@ -225,11 +225,13 @@ environment variables in a `.env` file, create it in the project root and
 load it with your preferred loader, or export variables in your shell. In Bun
 you can access environment variables with `Bun.env` or `process.env`.
 
-To use an environment variable for the server port, you can read it like this:
+`server.ts` reads the port from `PORT` and uses 3001 when it is unset or empty:
 
-```ts
-port: process.env.PORT || Bun.env.PORT || 3001;
+```bash
+PORT=8080 bun run start
 ```
+
+A value that is not a whole number from 0 to 65535, such as `abc` or `3001abc`, makes the server log an error and exit with code 1 instead of starting.
 
 ## Routes
 
@@ -239,7 +241,7 @@ We can create simple routes:
 console.log("Hello via Bun!");
 
 const server = Bun.serve({
-  port: process.env.PORT || 3001,
+  port: 3001,
   fetch(req) {
     const url = new URL(req.url);
 
