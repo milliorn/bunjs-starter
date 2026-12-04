@@ -17,9 +17,11 @@ function fail(message: string): void {
 }
 
 function parseBound(
-  raw: string,
+  raw: string | undefined,
   name: string,
+  fallback: number,
 ): { value: number } | { error: string } {
+  if (raw === undefined) return { value: fallback };
   // An optional minus sign, then digits only. Number() alone would also
   // accept "0x10", "1e2", "1.0", "+5" and strings padded with spaces.
   if (!/^-?\d+$/.test(raw)) {
@@ -47,24 +49,18 @@ export function main(args: string[] = process.argv.slice(2)) {
     return;
   }
 
-  let min = 0;
-  let max = 100;
-  if (args.length > 0) {
-    const parsed = parseBound(args[0], "min");
-    if ("error" in parsed) {
-      fail(parsed.error);
-      return;
-    }
-    min = parsed.value;
+  const parsedMin = parseBound(args[0], "min", 0);
+  if ("error" in parsedMin) {
+    fail(parsedMin.error);
+    return;
   }
-  if (args.length > 1) {
-    const parsed = parseBound(args[1], "max");
-    if ("error" in parsed) {
-      fail(parsed.error);
-      return;
-    }
-    max = parsed.value;
+  const parsedMax = parseBound(args[1], "max", 100);
+  if ("error" in parsedMax) {
+    fail(parsedMax.error);
+    return;
   }
+  const min = parsedMin.value;
+  const max = parsedMax.value;
   if (min > max) {
     fail(`min (${min}) cannot be greater than max (${max}).`);
     return;
