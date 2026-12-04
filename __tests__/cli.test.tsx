@@ -83,6 +83,13 @@ describe("cli.tsx", () => {
       expect(output).not.toMatch(/Your random number/);
       expect(exitSpy).toHaveBeenCalledWith(1);
     });
+
+    it(`rejects ${JSON.stringify(bad)} as max`, async () => {
+      const output = await captureOutput(() => main(["0", bad]));
+      expect(output).toMatch(/max must be an integer/);
+      expect(output).not.toMatch(/Your random number/);
+      expect(exitSpy).toHaveBeenCalledWith(1);
+    });
   }
 
   it("accepts negative bounds", async () => {
