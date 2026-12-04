@@ -74,7 +74,7 @@ For help:
 bun run src/cli.tsx --help
 ```
 
-Shows usage instructions.
+Shows usage instructions. `--help` or `-h` anywhere in the arguments prints usage to stdout and exits 0, even alongside input that would otherwise be rejected.
 
 ## Bun.js Website
 
