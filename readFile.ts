@@ -1,5 +1,5 @@
 export async function readTextFile(filename: string): Promise<string> {
-  if (!filename) throw new Error("Filename is required.");
+  if (!filename.trim()) throw new Error("Filename is required.");
   const readFile = Bun.file(filename);
   if (!(await readFile.exists())) {
     throw new Error(`File \"${filename}\" does not exist.`);

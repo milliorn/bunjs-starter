@@ -27,6 +27,10 @@ describe("readTextFile", () => {
   it("throws if the filename is empty", async () => {
     await expect(readTextFile("")).rejects.toThrow("Filename is required");
   });
+
+  it("throws if the filename is only whitespace", async () => {
+    await expect(readTextFile("   ")).rejects.toThrow("Filename is required");
+  });
 });
 
 describe("main", () => {

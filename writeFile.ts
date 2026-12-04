@@ -2,7 +2,7 @@ export async function writeTextFile(
   filename: string,
   content: string,
 ): Promise<void> {
-  if (!filename) throw new Error("Filename is required.");
+  if (!filename.trim()) throw new Error("Filename is required.");
   if (!content) throw new Error("Content is required.");
 
   await Bun.write(filename, content);
