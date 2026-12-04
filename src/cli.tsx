@@ -30,6 +30,11 @@ export function main(args: string[] = process.argv.slice(2)) {
     return;
   }
 
+  if (args.length > 2) {
+    fail("expected at most two arguments, min and max.");
+    return;
+  }
+
   let min = 0;
   let max = 100;
   if (args.length > 0) {
