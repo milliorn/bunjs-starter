@@ -457,4 +457,4 @@ const max = toInt(process.argv[3], 100);
 console.log(`Your random number is ${random(min, max)}`);
 ```
 
-`src/cli.tsx` also rejects min greater than max and prints usage on bad input.
+`src/cli.tsx` also rejects min greater than max, or a range too large to pick from exactly, and prints usage on bad input.
