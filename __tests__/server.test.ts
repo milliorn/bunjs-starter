@@ -111,7 +111,7 @@ describe("startServer", () => {
         startServer();
       });
       expect(output).toContain(
-        `Failed to start server: Error: Invalid PORT "${bad}"`,
+        `Failed to start server: Error: Invalid PORT ${JSON.stringify(bad)}`,
       );
       expect(exitSpy).toHaveBeenCalledWith(1);
       expect(serveSpy).not.toHaveBeenCalled();
