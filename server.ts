@@ -26,7 +26,9 @@ export function parsePort(raw: string | undefined): number {
   // read "3001abc" as 3001.
   if (!/^\d+$/.test(raw) || port > 65535) {
     // JSON.stringify shows padding and newlines, so the reason for rejection is visible.
-    throw new Error(`Invalid PORT ${JSON.stringify(raw)}`);
+    throw new Error(
+      `Invalid PORT ${JSON.stringify(raw)}: expected plain digits from 0 to 65535`,
+    );
   }
   return port;
 }

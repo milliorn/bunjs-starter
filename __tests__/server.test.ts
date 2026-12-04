@@ -130,7 +130,9 @@ describe("parsePort", () => {
   // Padded values are rejected on purpose: PORT must be plain digits.
   for (const bad of ["abc", "3001abc", "70000", "65536", "-1", "1.5", "+3001", "3001.0", " 3001", "3001 ", "3001\n"]) {
     it(`throws for PORT=${JSON.stringify(bad)}`, () => {
-      expect(() => parsePort(bad)).toThrow(`Invalid PORT ${JSON.stringify(bad)}`);
+      expect(() => parsePort(bad)).toThrow(
+        `Invalid PORT ${JSON.stringify(bad)}: expected plain digits from 0 to 65535`,
+      );
     });
   }
 });
