@@ -90,6 +90,13 @@ describe("cli.tsx", () => {
     expect(exitSpy).not.toHaveBeenCalled();
   });
 
+  it("rejects a third argument", async () => {
+    const output = await captureOutput(() => main(["1", "2", "junk"]));
+    expect(output).toMatch(/expected at most two arguments/);
+    expect(output).not.toMatch(/Your random number/);
+    expect(exitSpy).toHaveBeenCalledWith(1);
+  });
+
   it("shows error if min > max", async () => {
     const output = await captureOutput(() => main(["10", "5"]));
     expect(output).toMatch(/min cannot be greater than max/);
