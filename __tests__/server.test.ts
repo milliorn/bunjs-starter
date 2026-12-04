@@ -1,7 +1,7 @@
 /// <reference types="bun-types" />
 
 import { afterEach, beforeEach, describe, expect, it, mock, spyOn } from "bun:test";
-import { handleRequest, startServer } from "../server.ts";
+import { handleRequest, parsePort, startServer } from "../server.ts";
 import { captureOutput } from "./helpers/captureOutput.ts";
 
 type Server = ReturnType<typeof Bun.serve>;
@@ -100,48 +100,37 @@ describe("startServer", () => {
     expect(exitSpy).toHaveBeenCalledWith(1);
   });
 
-  // Padded values are rejected on purpose: PORT must be plain digits.
-  for (const bad of ["abc", "3001abc", "70000", "65536", "-1", "1.5", "+3001", "3001.0", " 3001", "3001 ", "3001\n"]) {
-    it(`logs and exits with code 1 for PORT=${JSON.stringify(bad)}`, async () => {
-      process.env.PORT = bad;
-      const serveSpy = spyOn(Bun, "serve").mockImplementation(
-        () => ({ port: 0 }) as Server,
-      );
-      const output = await captureOutput(() => {
-        startServer();
-      });
-      expect(output).toContain(
-        `Failed to start server: Error: Invalid PORT ${JSON.stringify(bad)}`,
-      );
-      expect(exitSpy).toHaveBeenCalledWith(1);
-      expect(serveSpy).not.toHaveBeenCalled();
-    });
-  }
-
-  for (const [label, value] of [["unset", undefined], ["empty", ""]] as const) {
-    it(`falls back to port 3001 when PORT is ${label}`, async () => {
-      if (value === undefined) delete process.env.PORT;
-      else process.env.PORT = value;
-      const serveSpy = spyOn(Bun, "serve").mockImplementation(
-        () => ({ port: 3001 }) as Server,
-      );
-      await captureOutput(() => {
-        startServer();
-      });
-      expect(exitSpy).not.toHaveBeenCalled();
-      expect(serveSpy.mock.calls[0]?.[0]).toMatchObject({ port: 3001 });
-    });
-  }
-
-  it("accepts the highest valid port, 65535", async () => {
-    process.env.PORT = "65535";
+  it("logs and exits with code 1 for an invalid PORT without calling Bun.serve", async () => {
+    process.env.PORT = "abc";
     const serveSpy = spyOn(Bun, "serve").mockImplementation(
-      () => ({ port: 65535 }) as Server,
+      () => ({ port: 0 }) as Server,
     );
-    await captureOutput(() => {
+    const output = await captureOutput(() => {
       startServer();
     });
-    expect(exitSpy).not.toHaveBeenCalled();
-    expect(serveSpy.mock.calls[0]?.[0]).toMatchObject({ port: 65535 });
+    expect(output).toContain('Failed to start server: Error: Invalid PORT "abc"');
+    expect(exitSpy).toHaveBeenCalledWith(1);
+    expect(serveSpy).not.toHaveBeenCalled();
   });
+});
+
+describe("parsePort", () => {
+  for (const [raw, expected] of [
+    [undefined, 3001],
+    ["", 3001],
+    ["0", 0],
+    ["4321", 4321],
+    ["65535", 65535],
+  ] as const) {
+    it(`returns ${expected} for PORT=${JSON.stringify(raw)}`, () => {
+      expect(parsePort(raw)).toBe(expected);
+    });
+  }
+
+  // Padded values are rejected on purpose: PORT must be plain digits.
+  for (const bad of ["abc", "3001abc", "70000", "65536", "-1", "1.5", "+3001", "3001.0", " 3001", "3001 ", "3001\n"]) {
+    it(`throws for PORT=${JSON.stringify(bad)}`, () => {
+      expect(() => parsePort(bad)).toThrow(`Invalid PORT ${JSON.stringify(bad)}`);
+    });
+  }
 });
