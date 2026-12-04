@@ -456,7 +456,7 @@ function toInt(raw: string | undefined, fallback: number): number {
 
 const min = toInt(process.argv[2], 0);
 const max = toInt(process.argv[3], 100);
-// random() can pick exactly from at most 2^53 values, so max - min must stay safe.
+// random() can reach every value of a range of at most 2^53 values, so max - min must stay safe.
 if (min > max || !Number.isSafeInteger(max - min)) {
   console.error("Error: min must not exceed max, and the range must stay within 2^53 values.");
   process.exit(1);
