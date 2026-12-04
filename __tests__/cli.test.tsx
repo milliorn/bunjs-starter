@@ -91,6 +91,23 @@ describe("cli.tsx", () => {
     expect(exitSpy).not.toHaveBeenCalled();
   });
 
+  it("says a too-large integer bound is out of range, not that it is not an integer", async () => {
+    const output = await captureOutput(() => main(["0", "99999999999999999999"]));
+    expect(output).toMatch(
+      /max must be between -9007199254740991 and 9007199254740991/,
+    );
+    expect(output).not.toMatch(/must be an integer/);
+    expect(exitSpy).toHaveBeenCalledWith(1);
+  });
+
+  it("says a too-small integer min is out of range", async () => {
+    const output = await captureOutput(() => main(["-9007199254740992", "0"]));
+    expect(output).toMatch(
+      /min must be between -9007199254740991 and 9007199254740991/,
+    );
+    expect(exitSpy).toHaveBeenCalledWith(1);
+  });
+
   it("rejects a third argument", async () => {
     const output = await captureOutput(() => main(["1", "2", "junk"]));
     expect(output).toMatch(/expected at most two arguments/);
