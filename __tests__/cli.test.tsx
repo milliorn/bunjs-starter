@@ -18,6 +18,7 @@ describe("cli.tsx", () => {
   it("prints a random number with no args", async () => {
     const output = await captureOutput(() => main([]));
     expect(output).toMatch(/Your random number is \d+/);
+    expect(exitSpy).not.toHaveBeenCalled();
   });
 
   it("prints a random number in range", async () => {
@@ -128,16 +129,19 @@ describe("cli.tsx", () => {
     const output = await captureOutput(() => main(["-h"]));
     expect(output).toMatch(/Usage:/);
     expect(output).toMatch(/Arguments:/);
+    expect(exitSpy).not.toHaveBeenCalled();
   });
 
   it("uses the default max of 100 when only min is given", async () => {
     spyOn(Math, "random").mockReturnValue(0.9999999999);
     const output = await captureOutput(() => main(["5"]));
     expect(output).toMatch(/Your random number is 100\b/);
+    expect(exitSpy).not.toHaveBeenCalled();
   });
 
   it("prints min when min equals max", async () => {
     const output = await captureOutput(() => main(["7", "7"]));
     expect(output).toMatch(/Your random number is 7\b/);
+    expect(exitSpy).not.toHaveBeenCalled();
   });
 });
