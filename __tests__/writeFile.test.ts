@@ -21,17 +21,13 @@ describe("writeTextFile", () => {
     expect((await file.text()).trim()).toBe("Sample");
   });
 
-  it("throws error if filename is missing", async () => {
-    await expect(writeTextFile("", "Sample")).rejects.toThrow(
-      "Filename is required",
-    );
-  });
-
-  it("throws error if filename is only whitespace", async () => {
-    await expect(writeTextFile("   ", "Sample")).rejects.toThrow(
-      "Filename is required",
-    );
-  });
+  for (const name of ["", "   "]) {
+    it(`throws error if filename is ${JSON.stringify(name)}`, async () => {
+      await expect(writeTextFile(name, "Sample")).rejects.toThrow(
+        "Filename is required",
+      );
+    });
+  }
 
   it("throws error if content is missing", async () => {
     await expect(writeTextFile(join(tempDir(), "output.txt"), "")).rejects.toThrow(
