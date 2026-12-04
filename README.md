@@ -258,6 +258,8 @@ const server = Bun.serve({
 console.log(`Listening on http://localhost:${server.port}`);
 ```
 
+This snippet hardcodes port 3001 to stay short. `server.ts` reads the port from `PORT` as described in [Environment variables](#environment-variables).
+
 Now, if you go to `http://localhost:3001/json` you should see:
 
 ```json
