@@ -16,12 +16,20 @@ function fail(message: string): void {
   process.exit(1);
 }
 
-function parseBound(raw: string): number | undefined {
+function parseBound(
+  raw: string,
+  name: string,
+): { value: number } | { error: string } {
   // An optional minus sign, then digits only. Number() alone would also
   // accept "0x10", "1e2", "1.0", "+5" and strings padded with spaces.
-  if (!/^-?\d+$/.test(raw)) return undefined;
+  if (!/^-?\d+$/.test(raw)) return { error: `${name} must be an integer.` };
   const n = Number(raw);
-  return Number.isSafeInteger(n) ? n : undefined;
+  if (!Number.isSafeInteger(n)) {
+    return {
+      error: `${name} must be between ${Number.MIN_SAFE_INTEGER} and ${Number.MAX_SAFE_INTEGER}.`,
+    };
+  }
+  return { value: n };
 }
 
 export function main(args: string[] = process.argv.slice(2)) {
@@ -38,20 +46,20 @@ export function main(args: string[] = process.argv.slice(2)) {
   let min = 0;
   let max = 100;
   if (args.length > 0) {
-    const parsed = parseBound(args[0]);
-    if (parsed === undefined) {
-      fail("min must be an integer.");
+    const parsed = parseBound(args[0], "min");
+    if ("error" in parsed) {
+      fail(parsed.error);
       return;
     }
-    min = parsed;
+    min = parsed.value;
   }
   if (args.length > 1) {
-    const parsed = parseBound(args[1]);
-    if (parsed === undefined) {
-      fail("max must be an integer.");
+    const parsed = parseBound(args[1], "max");
+    if ("error" in parsed) {
+      fail(parsed.error);
       return;
     }
-    max = parsed;
+    max = parsed.value;
   }
   if (min > max) {
     fail("min cannot be greater than max.");
