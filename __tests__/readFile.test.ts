@@ -24,13 +24,11 @@ describe("readTextFile", () => {
     );
   });
 
-  it("throws if the filename is empty", async () => {
-    await expect(readTextFile("")).rejects.toThrow("Filename is required");
-  });
-
-  it("throws if the filename is only whitespace", async () => {
-    await expect(readTextFile("   ")).rejects.toThrow("Filename is required");
-  });
+  for (const name of ["", "   "]) {
+    it(`throws if the filename is ${JSON.stringify(name)}`, async () => {
+      await expect(readTextFile(name)).rejects.toThrow("Filename is required");
+    });
+  }
 });
 
 describe("main", () => {
