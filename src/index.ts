@@ -16,7 +16,8 @@ export interface GitHubUser {
 export async function fetchUser(username: string): Promise<GitHubUser> {
   const login = username.trim();
   if (!login) throw new Error("Username is required.");
-  const res = await fetch(`https://api.github.com/users/${login}`);
+  // Encoded so "/", "?", "#" or ".." in the name cannot point the request at another endpoint.
+  const res = await fetch(`https://api.github.com/users/${encodeURIComponent(login)}`);
   if (!res.ok) {
     throw new Error(`GitHub API error: ${res.status} ${res.statusText}`);
   }
