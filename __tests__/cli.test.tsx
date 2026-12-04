@@ -40,6 +40,15 @@ describe("cli.tsx", () => {
     expect(exitSpy).not.toHaveBeenCalled();
   });
 
+  for (const args of [["foo", "--help"], ["1", "2", "3", "-h"]]) {
+    it(`shows help instead of an error for ${JSON.stringify(args)}`, async () => {
+      const output = await captureOutput(() => main(args));
+      expect(output).toMatch(/Usage:/);
+      expect(output).not.toMatch(/Error:/);
+      expect(exitSpy).not.toHaveBeenCalled();
+    });
+  }
+
   it("shows error for invalid min", async () => {
     const output = await captureOutput(() => main(["foo", "10"]));
     expect(output).toMatch(/min must be an integer/);
