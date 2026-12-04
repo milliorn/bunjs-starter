@@ -75,6 +75,18 @@ describe("fetchUser", () => {
     await fetchUser(" milliorn ");
     expect(lastFetchUrl).toBe("https://api.github.com/users/milliorn");
   });
+
+  for (const [name, encoded] of [
+    ["octocat/repos", "octocat%2Frepos"],
+    ["milliorn#x", "milliorn%23x"],
+    ["a?b", "a%3Fb"],
+  ]) {
+    it(`encodes ${JSON.stringify(name)} so it stays one path segment`, async () => {
+      mockFetchOnce(new Response(JSON.stringify(milliornUser), { status: 200 }));
+      await fetchUser(name);
+      expect(lastFetchUrl).toBe(`https://api.github.com/users/${encoded}`);
+    });
+  }
 });
 
 describe("main", () => {
