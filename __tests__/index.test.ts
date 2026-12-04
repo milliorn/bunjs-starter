@@ -23,12 +23,13 @@ function makeGitHubUser(login: string): GitHubUser {
 
 const milliornUser = makeGitHubUser("milliorn");
 
+let lastFetchUrl: string | undefined;
+
 afterEach(() => {
   mock.restore();
   globalThis.fetch = originalFetch;
+  lastFetchUrl = undefined;
 });
-
-let lastFetchUrl: string | undefined;
 
 function mockFetchOnce(response: Response) {
   globalThis.fetch = (async (url: string) => {
@@ -56,19 +57,13 @@ describe("fetchUser", () => {
     expect(output).toBe("");
   });
 
-  it("throws without fetching when the username is empty", async () => {
-    lastFetchUrl = undefined;
-    mockFetchOnce(new Response(JSON.stringify(milliornUser), { status: 200 }));
-    await expect(fetchUser("")).rejects.toThrow("Username is required.");
-    expect(lastFetchUrl).toBeUndefined();
-  });
-
-  it("throws without fetching when the username is only whitespace", async () => {
-    lastFetchUrl = undefined;
-    mockFetchOnce(new Response(JSON.stringify(milliornUser), { status: 200 }));
-    await expect(fetchUser("   ")).rejects.toThrow("Username is required.");
-    expect(lastFetchUrl).toBeUndefined();
-  });
+  for (const name of ["", "   "]) {
+    it(`throws without fetching when the username is ${JSON.stringify(name)}`, async () => {
+      mockFetchOnce(new Response(JSON.stringify(milliornUser), { status: 200 }));
+      await expect(fetchUser(name)).rejects.toThrow("Username is required.");
+      expect(lastFetchUrl).toBeUndefined();
+    });
+  }
 
   it("trims surrounding spaces from the username before fetching", async () => {
     mockFetchOnce(new Response(JSON.stringify(milliornUser), { status: 200 }));
@@ -78,7 +73,6 @@ describe("fetchUser", () => {
 
   for (const name of ["..", ".", "octocat/repos", "milliorn#x", "a?b", "a b"]) {
     it(`rejects ${JSON.stringify(name)} without fetching`, async () => {
-      lastFetchUrl = undefined;
       mockFetchOnce(new Response(JSON.stringify(milliornUser), { status: 200 }));
       await expect(fetchUser(name)).rejects.toThrow(
         `Invalid GitHub username ${JSON.stringify(name)}: use letters, digits and hyphens.`,
@@ -138,7 +132,6 @@ describe("main", () => {
   });
 
   it("exits 1 instead of fetching the default user when the username is empty", async () => {
-    lastFetchUrl = undefined;
     mockFetchOnce(new Response(JSON.stringify(milliornUser), { status: 200 }));
     const exitSpy = spyOn(process, "exit").mockImplementation(
       (() => undefined) as never,
