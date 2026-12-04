@@ -439,7 +439,7 @@ export function random(min: number = 0, max: number = 100): number {
 }
 ```
 
-Use it in your CLI:
+Use it in your CLI. This is a simplified version of `src/cli.tsx`: it checks the bounds and the range, but it has no `--help`/`-h`, does not reject a third argument, and does not print usage on errors.
 
 ```ts
 import { random } from "./random.ts";
@@ -464,4 +464,4 @@ if (min > max || !Number.isSafeInteger(max - min)) {
 console.log(`Your random number is ${random(min, max)}`);
 ```
 
-`src/cli.tsx` makes the same checks with a separate message for each, also handles `--help`/`-h`, rejects more than two arguments, and prints usage to stderr on bad input.
+`src/cli.tsx` makes the same bound and range checks with a separate message for each, and adds the help flag, the argument count check and usage on stderr described under [CLI Usage](#cli-usage).
