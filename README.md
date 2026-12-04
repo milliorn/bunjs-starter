@@ -66,7 +66,7 @@ The CLI now supports argument parsing and help output. Example:
 bun run src/cli.tsx 5 10
 ```
 
-Prints a random number between 5 and 10. Both bounds must be whole numbers, such as `-3` or `10`, not `1.5` or `0x10`. Any rejected input, such as a bound that is not a whole number, a bound outside -9007199254740991 to 9007199254740991, more than two arguments, a min greater than max, or a range of more than 2^53 values, prints an error with the usage to stderr and exits with code 1.
+Prints a random number between 5 and 10. Both bounds must be integers written as digits with an optional leading minus, such as `-3` or `10`, not `1.5`, `1.0`, `+5` or `0x10`. Any rejected input, such as a bound in any other format, a bound outside -9007199254740991 to 9007199254740991, more than two arguments, a min greater than max, or a range of more than 2^53 values, prints an error with the usage to stderr and exits with code 1.
 
 For help:
 
@@ -448,7 +448,7 @@ function toInt(raw: string | undefined, fallback: number): number {
   if (raw === undefined) return fallback;
   // An optional minus sign, then digits only, small enough to stay exact.
   if (!/^-?\d+$/.test(raw) || !Number.isSafeInteger(Number(raw))) {
-    console.error(`Error: "${raw}" is not an integer.`);
+    console.error(`Error: "${raw}" is not an integer in the safe range.`);
     process.exit(1);
   }
   return Number(raw);
