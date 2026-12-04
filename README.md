@@ -352,7 +352,7 @@ Run:
 bun run readFile.ts writeFile.txt
 ```
 
-Both scripts now provide error handling and CLI usage.
+Both scripts now provide error handling and CLI usage. A missing argument falls back to the default, but an explicit empty one, such as `""`, exits with code 1 and "Filename is required." or "Content is required.".
 
 ## bun test
 
