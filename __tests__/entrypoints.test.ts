@@ -52,6 +52,21 @@ describe("entry points run main when executed directly", () => {
     expect(stdout).toContain("Your random number is 7");
   }, TEST_TIMEOUT);
 
+  it("src/cli.tsx prints usage to stdout for --help", () => {
+    const { exitCode, stdout, stderr } = run(["src/cli.tsx", "--help"]);
+    expect(exitCode).toBe(0);
+    expect(stdout).toContain("Usage: bun run src/cli.tsx [min] [max]");
+    expect(stderr).toBe("");
+  }, TEST_TIMEOUT);
+
+  it("src/cli.tsx prints usage to stderr, not stdout, on bad input", () => {
+    const { exitCode, stdout, stderr } = run(["src/cli.tsx", "foo", "10"]);
+    expect(exitCode).toBe(1);
+    expect(stdout).toBe("");
+    expect(stderr).toContain("min must be an integer");
+    expect(stderr).toContain("Usage: bun run src/cli.tsx [min] [max]");
+  }, TEST_TIMEOUT);
+
   it("src/index.ts prints help without touching the network", () => {
     const { exitCode, stdout } = run(["src/index.ts", "--help"]);
     expect(exitCode).toBe(0);
