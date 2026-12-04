@@ -229,7 +229,7 @@ you can access environment variables with `Bun.env` or `process.env`.
 PORT=8080 bun run start
 ```
 
-A value that is not plain digits from 0 to 65535, such as `abc`, `3001abc`, `+3001` or `3001.0`, makes the server log an error and exit with code 1 instead of starting.
+A value that is not plain digits from 0 to 65535, such as `abc`, `3001abc`, `+3001` or `3001.0`, makes the server log an error and exit with code 1 instead of starting. `PORT=0` asks the OS for any free port, and the server logs the one it got.
 
 ## Routes
 
