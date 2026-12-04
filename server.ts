@@ -21,6 +21,8 @@ const DEFAULT_PORT = 3001;
 
 export function parsePort(raw: string | undefined): number {
   if (raw === undefined || raw === "") return DEFAULT_PORT;
+  // Digits only, so "3001abc", "-1" and "1.5" are rejected. parseInt would
+  // read "3001abc" as 3001.
   if (!/^\d+$/.test(raw) || Number(raw) > 65535) {
     throw new Error(`Invalid PORT "${raw}"`);
   }
