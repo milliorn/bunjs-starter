@@ -100,8 +100,9 @@ describe("startServer", () => {
     expect(exitSpy).toHaveBeenCalledWith(1);
   });
 
-  for (const bad of ["abc", "3001abc", "70000", "65536", "-1", "1.5", "+3001", "3001.0"]) {
-    it(`logs and exits with code 1 for PORT=${bad}`, async () => {
+  // Padded values are rejected on purpose, like the CLI's bounds: PORT must be plain digits.
+  for (const bad of ["abc", "3001abc", "70000", "65536", "-1", "1.5", "+3001", "3001.0", " 3001", "3001 ", "3001\n"]) {
+    it(`logs and exits with code 1 for PORT=${JSON.stringify(bad)}`, async () => {
       process.env.PORT = bad;
       const serveSpy = spyOn(Bun, "serve").mockImplementation(
         () => ({ port: 0 }) as Server,
