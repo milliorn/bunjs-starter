@@ -27,6 +27,12 @@ describe("writeTextFile", () => {
     );
   });
 
+  it("throws error if filename is only whitespace", async () => {
+    await expect(writeTextFile("   ", "Sample")).rejects.toThrow(
+      "Filename is required",
+    );
+  });
+
   it("throws error if content is missing", async () => {
     await expect(writeTextFile(join(tempDir(), "output.txt"), "")).rejects.toThrow(
       "Content is required",
