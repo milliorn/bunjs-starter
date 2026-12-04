@@ -49,55 +49,19 @@ describe("cli.tsx", () => {
     });
   }
 
-  it("shows error for invalid min", async () => {
-    const output = await captureOutput(() => main(["foo", "10"]));
-    expect(output).toMatch(/min must be an integer/);
-    expect(exitSpy).toHaveBeenCalledWith(1);
-  });
+  const FORMAT_ERROR = "must be an integer written as digits, with an optional leading minus.";
 
-  it("shows error for invalid max", async () => {
-    const output = await captureOutput(() => main(["5", "bar"]));
-    expect(output).toMatch(/max must be an integer/);
-    expect(exitSpy).toHaveBeenCalledWith(1);
-  });
-
-  it("rejects a decimal min", async () => {
-    const output = await captureOutput(() => main(["1.5", "2"]));
-    expect(output).toMatch(/min must be an integer/);
-    expect(output).not.toMatch(/Your random number/);
-    expect(exitSpy).toHaveBeenCalledWith(1);
-  });
-
-  it("rejects an Infinity max", async () => {
-    const output = await captureOutput(() => main(["0", "Infinity"]));
-    expect(output).toMatch(/max must be an integer/);
-    expect(output).not.toMatch(/Your random number/);
-    expect(exitSpy).toHaveBeenCalledWith(1);
-  });
-
-  it("rejects an empty min", async () => {
-    const output = await captureOutput(() => main(["", "10"]));
-    expect(output).toMatch(/min must be an integer/);
-    expect(exitSpy).toHaveBeenCalledWith(1);
-  });
-
-  it("rejects an empty max", async () => {
-    const output = await captureOutput(() => main(["5", ""]));
-    expect(output).toMatch(/max must be an integer/);
-    expect(exitSpy).toHaveBeenCalledWith(1);
-  });
-
-  for (const bad of ["0x10", "0b1", "1e2", " 5 ", "+5", "1.0"]) {
+  for (const bad of ["foo", "", "1.5", "Infinity", "0x10", "0b1", "1e2", " 5 ", "+5", "1.0"]) {
     it(`rejects ${JSON.stringify(bad)} as min`, async () => {
       const output = await captureOutput(() => main([bad, "200"]));
-      expect(output).toMatch(/min must be an integer/);
+      expect(output).toContain(`min ${FORMAT_ERROR}`);
       expect(output).not.toMatch(/Your random number/);
       expect(exitSpy).toHaveBeenCalledWith(1);
     });
 
     it(`rejects ${JSON.stringify(bad)} as max`, async () => {
       const output = await captureOutput(() => main(["0", bad]));
-      expect(output).toMatch(/max must be an integer/);
+      expect(output).toContain(`max ${FORMAT_ERROR}`);
       expect(output).not.toMatch(/Your random number/);
       expect(exitSpy).toHaveBeenCalledWith(1);
     });
@@ -122,14 +86,6 @@ describe("cli.tsx", () => {
     const output = await captureOutput(() => main(["-9007199254740992", "0"]));
     expect(output).toMatch(
       /min must be between -9007199254740991 and 9007199254740991/,
-    );
-    expect(exitSpy).toHaveBeenCalledWith(1);
-  });
-
-  it("explains the accepted format when rejecting +5", async () => {
-    const output = await captureOutput(() => main(["+5", "10"]));
-    expect(output).toMatch(
-      /min must be an integer written as digits, with an optional leading minus/,
     );
     expect(exitSpy).toHaveBeenCalledWith(1);
   });
