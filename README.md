@@ -413,7 +413,12 @@ export interface GitHubUser {
 export async function fetchUser(username: string): Promise<GitHubUser> {
   const login = username.trim();
   if (!login) throw new Error("Username is required.");
-  const res = await fetch(`https://api.github.com/users/${encodeURIComponent(login)}`);
+  if (!/^[A-Za-z0-9-]+$/.test(login)) {
+    throw new Error(
+      `Invalid GitHub username ${JSON.stringify(login)}: use letters, digits and hyphens.`,
+    );
+  }
+  const res = await fetch(`https://api.github.com/users/${login}`);
   if (!res.ok) {
     throw new Error(`GitHub API error: ${res.status} ${res.statusText}`);
   }
