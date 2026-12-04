@@ -76,17 +76,22 @@ describe("fetchUser", () => {
     expect(lastFetchUrl).toBe("https://api.github.com/users/milliorn");
   });
 
-  for (const [name, encoded] of [
-    ["octocat/repos", "octocat%2Frepos"],
-    ["milliorn#x", "milliorn%23x"],
-    ["a?b", "a%3Fb"],
-  ]) {
-    it(`encodes ${JSON.stringify(name)} so it stays one path segment`, async () => {
+  for (const name of ["..", ".", "octocat/repos", "milliorn#x", "a?b", "a b"]) {
+    it(`rejects ${JSON.stringify(name)} without fetching`, async () => {
+      lastFetchUrl = undefined;
       mockFetchOnce(new Response(JSON.stringify(milliornUser), { status: 200 }));
-      await fetchUser(name);
-      expect(lastFetchUrl).toBe(`https://api.github.com/users/${encoded}`);
+      await expect(fetchUser(name)).rejects.toThrow(
+        `Invalid GitHub username ${JSON.stringify(name)}: use letters, digits and hyphens.`,
+      );
+      expect(lastFetchUrl).toBeUndefined();
     });
   }
+
+  it("fetches a username with a hyphen", async () => {
+    mockFetchOnce(new Response(JSON.stringify(makeGitHubUser("my-user")), { status: 200 }));
+    await fetchUser("my-user");
+    expect(lastFetchUrl).toBe("https://api.github.com/users/my-user");
+  });
 });
 
 describe("main", () => {
