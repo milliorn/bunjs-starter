@@ -35,6 +35,8 @@ describe("cli.tsx", () => {
     const output = await captureOutput(() => main(["--help"]));
     expect(output).toMatch(/Usage:/);
     expect(output).toMatch(/Arguments:/);
+    expect(output).toMatch(/min\s+Minimum integer/);
+    expect(output).toMatch(/max\s+Maximum integer/);
     expect(exitSpy).not.toHaveBeenCalled();
   });
 
