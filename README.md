@@ -66,7 +66,9 @@ The CLI now supports argument parsing and help output. Example:
 bun run src/cli.tsx 5 10
 ```
 
-Prints a random number between 5 and 10. For help:
+Prints a random number between 5 and 10. Both bounds must be whole numbers, such as `-3` or `10`, not `1.5` or `0x10`. More than two arguments, or a min greater than max, prints an error with the usage to stderr and exits with code 1.
+
+For help:
 
 ```bash
 bun run src/cli.tsx --help
