@@ -442,11 +442,18 @@ Use it in your CLI:
 ```ts
 import { random } from "./random.ts";
 
-function main(args: string[] = process.argv.slice(2)) {
-  let min = Number(args[0]) || 0;
-  let max = Number(args[1]) || 100;
-  console.log(`Your random number is ${random(min, max)}`);
+function toInt(raw: string | undefined, fallback: number): number {
+  if (raw === undefined) return fallback;
+  if (!/^-?\d+$/.test(raw)) {
+    console.error(`Error: "${raw}" is not an integer.`);
+    process.exit(1);
+  }
+  return Number(raw);
 }
 
-main(process.argv.slice(2));
+const min = toInt(process.argv[2], 0);
+const max = toInt(process.argv[3], 100);
+console.log(`Your random number is ${random(min, max)}`);
 ```
+
+`src/cli.tsx` also rejects min greater than max and prints usage on bad input.
