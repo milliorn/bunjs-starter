@@ -20,14 +20,15 @@ export function handleRequest(req: Request): Response {
 const DEFAULT_PORT = 3001;
 
 export function parsePort(raw: string | undefined): number {
-  if (raw === undefined || raw === "") return DEFAULT_PORT;
+  if (!raw) return DEFAULT_PORT;
+  const port = Number(raw);
   // Digits only, so "3001abc", "-1" and "1.5" are rejected. parseInt would
   // read "3001abc" as 3001.
-  if (!/^\d+$/.test(raw) || Number(raw) > 65535) {
+  if (!/^\d+$/.test(raw) || port > 65535) {
     // JSON.stringify shows padding and newlines, so the reason for rejection is visible.
     throw new Error(`Invalid PORT ${JSON.stringify(raw)}`);
   }
-  return Number(raw);
+  return port;
 }
 
 export function startServer(
