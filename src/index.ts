@@ -16,8 +16,14 @@ export interface GitHubUser {
 export async function fetchUser(username: string): Promise<GitHubUser> {
   const login = username.trim();
   if (!login) throw new Error("Username is required.");
-  // Encoded so "/", "?", "#" or ".." in the name cannot point the request at another endpoint.
-  const res = await fetch(`https://api.github.com/users/${encodeURIComponent(login)}`);
+  // GitHub usernames are letters, digits and hyphens. Checking that first means
+  // "/", "?", "#", "." or ".." can never point the request at another endpoint.
+  if (!/^[A-Za-z0-9-]+$/.test(login)) {
+    throw new Error(
+      `Invalid GitHub username ${JSON.stringify(login)}: use letters, digits and hyphens.`,
+    );
+  }
+  const res = await fetch(`https://api.github.com/users/${login}`);
   if (!res.ok) {
     throw new Error(`GitHub API error: ${res.status} ${res.statusText}`);
   }
