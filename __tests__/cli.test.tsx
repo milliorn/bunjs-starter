@@ -126,6 +126,14 @@ describe("cli.tsx", () => {
     expect(exitSpy).toHaveBeenCalledWith(1);
   });
 
+  it("explains the accepted format when rejecting +5", async () => {
+    const output = await captureOutput(() => main(["+5", "10"]));
+    expect(output).toMatch(
+      /min must be an integer written as digits, with an optional leading minus/,
+    );
+    expect(exitSpy).toHaveBeenCalledWith(1);
+  });
+
   it("rejects a third argument", async () => {
     const output = await captureOutput(() => main(["1", "2", "junk"]));
     expect(output).toMatch(/expected at most two arguments/);

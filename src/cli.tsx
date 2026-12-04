@@ -22,7 +22,11 @@ function parseBound(
 ): { value: number } | { error: string } {
   // An optional minus sign, then digits only. Number() alone would also
   // accept "0x10", "1e2", "1.0", "+5" and strings padded with spaces.
-  if (!/^-?\d+$/.test(raw)) return { error: `${name} must be an integer.` };
+  if (!/^-?\d+$/.test(raw)) {
+    return {
+      error: `${name} must be an integer written as digits, with an optional leading minus.`,
+    };
+  }
   const n = Number(raw);
   if (!Number.isSafeInteger(n)) {
     return {
