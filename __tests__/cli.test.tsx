@@ -135,7 +135,13 @@ describe("cli.tsx", () => {
 
   it("shows error if min > max", async () => {
     const output = await captureOutput(() => main(["10", "5"]));
-    expect(output).toMatch(/min cannot be greater than max/);
+    expect(output).toMatch(/min \(10\) cannot be greater than max \(5\)/);
+    expect(exitSpy).toHaveBeenCalledWith(1);
+  });
+
+  it("names the default max when only a min above it is given", async () => {
+    const output = await captureOutput(() => main(["150"]));
+    expect(output).toMatch(/min \(150\) cannot be greater than max \(100\)/);
     expect(exitSpy).toHaveBeenCalledWith(1);
   });
 
